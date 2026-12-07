@@ -68,7 +68,9 @@ public class SorteioService {
         }
 
         List<Participante> participantes =
-                participanteRepository.findByGrupoId(grupoId);
+                new java.util.ArrayList<>(
+                        participanteRepository.findByGrupoId(grupoId)
+                );
 
         if (participantes.size() < 2) {
             throw new IllegalStateException(
