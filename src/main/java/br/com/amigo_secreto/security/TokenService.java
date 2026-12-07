@@ -7,6 +7,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.nio.charset.StandardCharsets;
+import java.util.HexFormat;
 
 @Service
 public class TokenService {
@@ -15,7 +17,6 @@ public class TokenService {
 
     public String gerarToken() {
         byte[] bytes = new byte[32];
-
         secureRandom.nextBytes(bytes);
 
         return Base64.getUrlEncoder()
@@ -28,10 +29,10 @@ public class TokenService {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
 
             byte[] hash = digest.digest(
-                    token.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+                    token.getBytes(StandardCharsets.UTF_8)
             );
 
-            return java.util.HexFormat.of().formatHex(hash);
+            return HexFormat.of().formatHex(hash);
 
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(
@@ -39,8 +40,8 @@ public class TokenService {
             );
         }
     }
-    public boolean validarToken(String token, String hashArmazenado) {
 
+    public boolean validarToken(String token, String hashArmazenado) {
         if (token == null || hashArmazenado == null) {
             return false;
         }
@@ -48,8 +49,8 @@ public class TokenService {
         String hashRecebido = gerarHash(token);
 
         return MessageDigest.isEqual(
-                hashRecebido.getBytes(java.nio.charset.StandardCharsets.UTF_8),
-                hashArmazenado.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+                hashRecebido.getBytes(StandardCharsets.UTF_8),
+                hashArmazenado.getBytes(StandardCharsets.UTF_8)
         );
     }
-
+}
