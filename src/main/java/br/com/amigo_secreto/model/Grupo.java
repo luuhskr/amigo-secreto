@@ -41,6 +41,28 @@ public class Grupo {
 
     // Getters e Setters
 
+    @Column(name = "token_organizador_hash", nullable = false, unique = true, length = 64)
+    private String tokenOrganizadorHash;
+
+    @Column(nullable = false)
+    private boolean sorteado = false;
+
+    public String getTokenOrganizadorHash() {
+        return tokenOrganizadorHash;
+    }
+
+    public void setTokenOrganizadorHash(String tokenOrganizadorHash) {
+        this.tokenOrganizadorHash = tokenOrganizadorHash;
+    }
+
+    public boolean isSorteado() {
+        return sorteado;
+    }
+
+    public void setSorteado(boolean sorteado) {
+        this.sorteado = sorteado;
+    }
+
     public Long getId() {
         return id;
     }
