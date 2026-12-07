@@ -39,5 +39,17 @@ public class TokenService {
             );
         }
     }
-}
+    public boolean validarToken(String token, String hashArmazenado) {
+
+        if (token == null || hashArmazenado == null) {
+            return false;
+        }
+
+        String hashRecebido = gerarHash(token);
+
+        return MessageDigest.isEqual(
+                hashRecebido.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                hashArmazenado.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+        );
+    }
 
