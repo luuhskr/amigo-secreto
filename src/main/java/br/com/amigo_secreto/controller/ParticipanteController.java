@@ -18,7 +18,9 @@ public class ParticipanteController {
 
     private final ParticipanteService participanteService;
 
-    public ParticipanteController(ParticipanteService participanteService) {
+    public ParticipanteController(
+            ParticipanteService participanteService
+    ) {
         this.participanteService = participanteService;
     }
 
@@ -28,11 +30,12 @@ public class ParticipanteController {
             @RequestHeader("X-Organizer-Token") String tokenOrganizador,
             @Valid @RequestBody ParticipanteRequest request
     ) {
-        ParticipanteCriadoResponse resposta = participanteService.cadastrar(
-                grupoId,
-                tokenOrganizador,
-                request
-        );
+        ParticipanteCriadoResponse resposta =
+                participanteService.cadastrar(
+                        grupoId,
+                        tokenOrganizador,
+                        request
+                );
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -45,16 +48,26 @@ public class ParticipanteController {
             @RequestHeader("X-Organizer-Token") String tokenOrganizador
     ) {
         return ResponseEntity.ok(
-                participanteService.listar(grupoId, tokenOrganizador)
+                participanteService.listar(
+                        grupoId,
+                        tokenOrganizador
+                )
         );
     }
 
-    @DeleteMapping("/participantes/{participanteId}")
+    @DeleteMapping(
+            "/grupos/{grupoId}/participantes/{participanteId}"
+    )
     public ResponseEntity<Void> remover(
+            @PathVariable Long grupoId,
             @PathVariable Long participanteId,
             @RequestHeader("X-Organizer-Token") String tokenOrganizador
     ) {
-        participanteService.remover(participanteId, tokenOrganizador);
+        participanteService.remover(
+                grupoId,
+                participanteId,
+                tokenOrganizador
+        );
 
         return ResponseEntity.noContent().build();
     }

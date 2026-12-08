@@ -80,16 +80,11 @@ class ParticipanteServiceTest {
     }
 
     @Test
+
+    @Test
     void naoDeveRemoverComTokenInvalido() {
 
-        Participante participante = mock(Participante.class);
         Grupo grupo = mock(Grupo.class);
-
-        when(participanteRepository.findById(10L))
-                .thenReturn(Optional.of(participante));
-
-        when(participante.getGrupo()).thenReturn(grupo);
-        when(grupo.getId()).thenReturn(1L);
 
         when(grupoRepository.findByIdComBloqueio(1L))
                 .thenReturn(Optional.of(grupo));
@@ -100,11 +95,15 @@ class ParticipanteServiceTest {
         assertThrows(
                 SecurityException.class,
                 () -> participanteService.remover(
+                        1L,
                         10L,
-                        "token-de-participante"
+                        "token-invalido"
                 )
         );
 
+        // Não deve procurar o participante antes da autorização.
+        verify(participanteRepository, never()).findById(10L);
+
+        // Não deve remover ninguém com token inválido.
         verify(participanteRepository, never()).delete(any());
     }
-}

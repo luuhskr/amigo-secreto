@@ -16,7 +16,7 @@ import jakarta.persistence.*;
                         columnNames = "participante_destino_id"
                 )
         }
-)
+
 public class Resultado {
 
     @Id
