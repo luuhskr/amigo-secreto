@@ -38,7 +38,10 @@ public class ParticipanteService {
             ParticipanteRequest request
     ) {
 
-        Grupo grupo = buscarGrupoAutorizado(grupoId, tokenOrganizador);
+        Grupo grupo = buscarGrupoAutorizadoComBloqueio(
+                grupoId,
+                tokenOrganizador
+        );
 
         if (grupo.isSorteado()) {
             throw new IllegalStateException(
@@ -81,15 +84,31 @@ public class ParticipanteService {
             String tokenOrganizador
     ) {
 
+        // Primeiro, descobrimos a qual grupo o participante pertence.
         Participante participante = participanteRepository.findById(participanteId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Participante não encontrado."
                 ));
 
-        Grupo grupo = buscarGrupoAutorizado(
-                participante.getGrupo().getId(),
+        Long grupoId = participante.getGrupo().getId();
+
+        // Bloqueamos o grupo antes de permitir a remoção.
+        Grupo grupo = buscarGrupoAutorizadoComBloqueio(
+                grupoId,
                 tokenOrganizador
         );
+
+        // Buscamos novamente depois de obter o bloqueio.
+        participante = participanteRepository.findById(participanteId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Participante não encontrado."
+                ));
+
+        if (!participante.getGrupo().getId().equals(grupo.getId())) {
+            throw new IllegalStateException(
+                    "O participante não pertence a este grupo."
+            );
+        }
 
         if (grupo.isSorteado()) {
             throw new IllegalStateException(
@@ -110,6 +129,31 @@ public class ParticipanteService {
                         "Grupo não encontrado."
                 ));
 
+        validarTokenOrganizador(grupo, tokenOrganizador);
+
+        return grupo;
+    }
+
+    private Grupo buscarGrupoAutorizadoComBloqueio(
+            Long grupoId,
+            String tokenOrganizador
+    ) {
+
+        Grupo grupo = grupoRepository.findByIdComBloqueio(grupoId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Grupo não encontrado."
+                ));
+
+        validarTokenOrganizador(grupo, tokenOrganizador);
+
+        return grupo;
+    }
+
+    private void validarTokenOrganizador(
+            Grupo grupo,
+            String tokenOrganizador
+    ) {
+
         boolean tokenValido = tokenService.validarToken(
                 tokenOrganizador,
                 grupo.getTokenOrganizadorHash()
@@ -120,8 +164,6 @@ public class ParticipanteService {
                     "Token do organizador inválido."
             );
         }
-
-        return grupo;
     }
 
     private ParticipanteResponse converterParaResponse(
@@ -134,4 +176,3 @@ public class ParticipanteService {
         );
     }
 }
-
