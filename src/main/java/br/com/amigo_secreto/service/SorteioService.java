@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class SorteioService {
@@ -39,7 +38,7 @@ public class SorteioService {
     @Transactional
     public int realizarSorteio(Long grupoId, String tokenOrganizador) {
 
-        Grupo grupo = grupoRepository.findById(grupoId)
+        Grupo grupo = grupoRepository.findByIdComBloqueio(grupoId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Grupo não encontrado."
                 ));
@@ -68,7 +67,7 @@ public class SorteioService {
         }
 
         List<Participante> participantes =
-                new java.util.ArrayList<>(
+                new ArrayList<>(
                         participanteRepository.findByGrupoId(grupoId)
                 );
 
@@ -78,23 +77,16 @@ public class SorteioService {
             );
         }
 
-        Collections.shuffle(participantes);
-
-        int deslocamento = ThreadLocalRandom.current()
-                .nextInt(1, participantes.size());
+        List<Participante> destinos = gerarDestinosValidos(participantes);
 
         List<Resultado> resultados = new ArrayList<>();
 
         for (int i = 0; i < participantes.size(); i++) {
 
             Participante origem = participantes.get(i);
-
-            Participante destino = participantes.get(
-                    (i + deslocamento) % participantes.size()
-            );
+            Participante destino = destinos.get(i);
 
             Resultado resultado = new Resultado();
-
             resultado.setGrupo(grupo);
             resultado.setParticipanteOrigem(origem);
             resultado.setParticipanteDestino(destino);
@@ -105,8 +97,35 @@ public class SorteioService {
         resultadoRepository.saveAll(resultados);
 
         grupo.setSorteado(true);
+
         grupoRepository.save(grupo);
 
         return resultados.size();
+    }
+
+    private List<Participante> gerarDestinosValidos(
+            List<Participante> participantes
+    ) {
+        List<Participante> destinos;
+
+        boolean possuiAutoSorteio;
+
+        do {
+            destinos = new ArrayList<>(participantes);
+            Collections.shuffle(destinos);
+
+            possuiAutoSorteio = false;
+
+            for (int i = 0; i < participantes.size(); i++) {
+                if (participantes.get(i).getId()
+                        .equals(destinos.get(i).getId())) {
+                    possuiAutoSorteio = true;
+                    break;
+                }
+            }
+
+        } while (possuiAutoSorteio);
+
+        return destinos;
     }
 }

@@ -49,12 +49,12 @@ class SorteioServiceTest {
         Grupo grupo = new Grupo();
 
         List<Participante> participantes = List.of(
-                criarParticipante("Ana"),
-                criarParticipante("Bruno"),
-                criarParticipante("Carla")
+                criarParticipante(1L, "Ana"),
+                criarParticipante(2L, "Bruno"),
+                criarParticipante(3L, "Carla")
         );
 
-        when(grupoRepository.findById(1L))
+        when(grupoRepository.findByIdComBloqueio(1L))
                 .thenReturn(Optional.of(grupo));
 
         when(tokenService.validarToken(any(), any()))
@@ -86,24 +86,29 @@ class SorteioServiceTest {
         assertEquals(3, quantidade);
         assertEquals(3, resultadosSalvos.size());
 
-        Set<Participante> origens = new HashSet<>();
-        Set<Participante> destinos = new HashSet<>();
+        Set<Long> origens = new HashSet<>();
+        Set<Long> destinos = new HashSet<>();
 
         for (Resultado resultado : resultadosSalvos) {
 
-            assertNotSame(
-                    resultado.getParticipanteOrigem(),
-                    resultado.getParticipanteDestino()
-            );
+            Long idOrigem = resultado.getParticipanteOrigem().getId();
+            Long idDestino = resultado.getParticipanteDestino().getId();
 
-            origens.add(resultado.getParticipanteOrigem());
-            destinos.add(resultado.getParticipanteDestino());
+            assertNotEquals(idOrigem, idDestino);
+
+            origens.add(idOrigem);
+            destinos.add(idDestino);
         }
 
-        assertEquals(new HashSet<>(participantes), origens);
-        assertEquals(new HashSet<>(participantes), destinos);
+        Set<Long> idsEsperados = Set.of(1L, 2L, 3L);
+
+        assertEquals(idsEsperados, origens);
+        assertEquals(idsEsperados, destinos);
 
         assertTrue(grupo.isSorteado());
+
+        verify(grupoRepository).findByIdComBloqueio(1L);
+        verify(resultadoRepository).saveAll(any());
     }
 
     @Test
@@ -111,7 +116,7 @@ class SorteioServiceTest {
 
         Grupo grupo = new Grupo();
 
-        when(grupoRepository.findById(1L))
+        when(grupoRepository.findByIdComBloqueio(1L))
                 .thenReturn(Optional.of(grupo));
 
         when(tokenService.validarToken(any(), any()))
@@ -121,7 +126,9 @@ class SorteioServiceTest {
                 .thenReturn(List.of());
 
         when(participanteRepository.findByGrupoId(1L))
-                .thenReturn(List.of(criarParticipante("Ana")));
+                .thenReturn(List.of(
+                        criarParticipante(1L, "Ana")
+                ));
 
         assertThrows(
                 IllegalStateException.class,
@@ -134,9 +141,13 @@ class SorteioServiceTest {
         verify(resultadoRepository, never()).saveAll(any());
     }
 
-    private Participante criarParticipante(String nome) {
+    private Participante criarParticipante(Long id, String nome) {
+
         Participante participante = new Participante();
+
+        participante.setId(id);
         participante.setNome(nome);
+
         return participante;
     }
 }
