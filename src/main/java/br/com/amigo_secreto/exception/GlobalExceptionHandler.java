@@ -3,6 +3,7 @@ package br.com.amigo_secreto.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -28,6 +29,31 @@ public class GlobalExceptionHandler {
                 HttpStatus.UNAUTHORIZED,
                 "Não autorizado",
                 exception.getMessage()
+        );
+    }
+
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<ErroResponse> tratarCabecalhoAusente(
+            MissingRequestHeaderException exception
+    ) {
+        String nomeCabecalho = exception.getHeaderName();
+
+        boolean cabecalhoDeToken =
+                "X-Organizer-Token".equalsIgnoreCase(nomeCabecalho)
+                        || "X-Participant-Token".equalsIgnoreCase(nomeCabecalho);
+
+        if (cabecalhoDeToken) {
+            return criarResposta(
+                    HttpStatus.UNAUTHORIZED,
+                    "Não autorizado",
+                    "O token de acesso é obrigatório."
+            );
+        }
+
+        return criarResposta(
+                HttpStatus.BAD_REQUEST,
+                "Requisição inválida",
+                "Um cabeçalho obrigatório não foi enviado."
         );
     }
 
