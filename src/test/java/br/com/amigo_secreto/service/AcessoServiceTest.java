@@ -113,4 +113,29 @@ class AcessoServiceTest {
         verify(resultadoRepository, never())
                 .findByParticipanteOrigemId(anyLong());
     }
+
+    @Test
+    void naoDeveAceitarTokenDoOrganizador() {
+
+        String tokenOrganizador = "token-do-organizador";
+        String hashOrganizador = "hash-do-organizador";
+
+        when(tokenService.gerarHash(tokenOrganizador))
+                .thenReturn(hashOrganizador);
+
+        // O hash do organizador não existe entre os tokens dos participantes.
+        when(participanteRepository.findByTokenAcessoHash(hashOrganizador))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                SecurityException.class,
+                () -> acessoService.consultarResultado(tokenOrganizador)
+        );
+
+        verify(participanteRepository)
+                .findByTokenAcessoHash(hashOrganizador);
+
+        verify(resultadoRepository, never())
+                .findByParticipanteOrigemId(anyLong());
+    }
 }
