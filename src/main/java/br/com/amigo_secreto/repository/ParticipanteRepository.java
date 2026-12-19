@@ -13,4 +13,7 @@ public interface ParticipanteRepository extends JpaRepository<Participante, Long
 
     Optional<Participante> findByTokenAcessoHash(String tokenAcessoHash);
 
+    Optional<Participante> findByIdAndGrupoId(Long id, Long grupoId);
+    Optional<Participante> findByIdAndGrupo_Id(Long participanteId, Long grupoId);
 }
+

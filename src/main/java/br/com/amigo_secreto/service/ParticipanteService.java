@@ -37,7 +37,6 @@ public class ParticipanteService {
             String tokenOrganizador,
             ParticipanteRequest request
     ) {
-
         Grupo grupo = buscarGrupoAutorizadoComBloqueio(
                 grupoId,
                 tokenOrganizador
@@ -52,7 +51,6 @@ public class ParticipanteService {
         String token = tokenService.gerarToken();
 
         Participante participante = new Participante();
-
         participante.setNome(request.nome());
         participante.setGrupo(grupo);
         participante.setTokenAcessoHash(tokenService.gerarHash(token));
@@ -69,7 +67,6 @@ public class ParticipanteService {
             Long grupoId,
             String tokenOrganizador
     ) {
-
         buscarGrupoAutorizado(grupoId, tokenOrganizador);
 
         return participanteRepository.findByGrupoId(grupoId)
@@ -80,41 +77,26 @@ public class ParticipanteService {
 
     @Transactional
     public void remover(
+            Long grupoId,
             Long participanteId,
             String tokenOrganizador
     ) {
-
-        // Primeiro, descobrimos a qual grupo o participante pertence.
-        Participante participante = participanteRepository.findById(participanteId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Participante não encontrado."
-                ));
-
-        Long grupoId = participante.getGrupo().getId();
-
-        // Bloqueamos o grupo antes de permitir a remoção.
         Grupo grupo = buscarGrupoAutorizadoComBloqueio(
                 grupoId,
                 tokenOrganizador
         );
-
-        // Buscamos novamente depois de obter o bloqueio.
-        participante = participanteRepository.findById(participanteId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Participante não encontrado."
-                ));
-
-        if (!participante.getGrupo().getId().equals(grupo.getId())) {
-            throw new IllegalStateException(
-                    "O participante não pertence a este grupo."
-            );
-        }
 
         if (grupo.isSorteado()) {
             throw new IllegalStateException(
                     "Não é possível remover participantes após o sorteio."
             );
         }
+
+        Participante participante = participanteRepository
+                .findByIdAndGrupo_Id(participanteId, grupoId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Participante não encontrado neste grupo."
+                ));
 
         participanteRepository.delete(participante);
     }
@@ -123,7 +105,6 @@ public class ParticipanteService {
             Long grupoId,
             String tokenOrganizador
     ) {
-
         Grupo grupo = grupoRepository.findById(grupoId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Grupo não encontrado."
@@ -138,7 +119,6 @@ public class ParticipanteService {
             Long grupoId,
             String tokenOrganizador
     ) {
-
         Grupo grupo = grupoRepository.findByIdComBloqueio(grupoId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Grupo não encontrado."
@@ -153,7 +133,6 @@ public class ParticipanteService {
             Grupo grupo,
             String tokenOrganizador
     ) {
-
         boolean tokenValido = tokenService.validarToken(
                 tokenOrganizador,
                 grupo.getTokenOrganizadorHash()
@@ -169,7 +148,6 @@ public class ParticipanteService {
     private ParticipanteResponse converterParaResponse(
             Participante participante
     ) {
-
         return new ParticipanteResponse(
                 participante.getId(),
                 participante.getNome()

@@ -3,7 +3,6 @@ package br.com.amigo_secreto.service;
 
 import br.com.amigo_secreto.dto.ParticipanteRequest;
 import br.com.amigo_secreto.model.Grupo;
-import br.com.amigo_secreto.model.Participante;
 import br.com.amigo_secreto.repository.GrupoRepository;
 import br.com.amigo_secreto.repository.ParticipanteRepository;
 import br.com.amigo_secreto.security.TokenService;
@@ -36,7 +35,6 @@ class ParticipanteServiceTest {
 
     @Test
     void naoDeveCadastrarComTokenInvalido() {
-
         Grupo grupo = mock(Grupo.class);
 
         when(grupoRepository.findByIdComBloqueio(1L))
@@ -49,7 +47,7 @@ class ParticipanteServiceTest {
                 SecurityException.class,
                 () -> participanteService.cadastrar(
                         1L,
-                        "token-de-participante",
+                        "token-invalido",
                         new ParticipanteRequest("Ana")
                 )
         );
@@ -59,7 +57,6 @@ class ParticipanteServiceTest {
 
     @Test
     void naoDeveListarComTokenInvalido() {
-
         Grupo grupo = mock(Grupo.class);
 
         when(grupoRepository.findById(1L))
@@ -71,8 +68,7 @@ class ParticipanteServiceTest {
         assertThrows(
                 SecurityException.class,
                 () -> participanteService.listar(
-                        1L,
-                        "token-de-participante"
+                        1L, "token-invalido"
                 )
         );
 
@@ -82,14 +78,7 @@ class ParticipanteServiceTest {
     @Test
     void naoDeveRemoverComTokenInvalido() {
 
-        Participante participante = mock(Participante.class);
         Grupo grupo = mock(Grupo.class);
-
-        when(participanteRepository.findById(10L))
-                .thenReturn(Optional.of(participante));
-
-        when(participante.getGrupo()).thenReturn(grupo);
-        when(grupo.getId()).thenReturn(1L);
 
         when(grupoRepository.findByIdComBloqueio(1L))
                 .thenReturn(Optional.of(grupo));
@@ -100,8 +89,36 @@ class ParticipanteServiceTest {
         assertThrows(
                 SecurityException.class,
                 () -> participanteService.remover(
+                        1L,
                         10L,
-                        "token-de-participante"
+                        "token-invalido"
+                )
+        );
+
+        verify(participanteRepository, never())
+                .findByIdAndGrupo_Id(any(), any());
+
+        verify(participanteRepository, never())
+                .delete(any());
+    }
+    @Test
+    void naoDeveRemoverParticipanteDeOutroGrupo() {
+        Grupo grupo = mock(Grupo.class);
+
+        when(grupoRepository.findByIdComBloqueio(1L))
+                .thenReturn(Optional.of(grupo));
+
+        when(tokenService.validarToken(any(), any()))
+                .thenReturn(true);
+
+        when(grupo.isSorteado()).thenReturn(false);
+
+        when(participanteRepository.findByIdAndGrupo_Id(10L, 1L))
+                .thenReturn(Optional.empty());
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> participanteService.remover(
+                        1L, 10L, "token-valido"
                 )
         );
 
