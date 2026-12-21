@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ede2ce">
+    <title>Amigo Secreto — Uma surpresa te espera</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="paper-texture"></div>
+
+<header class="topbar">
+    <a class="brand" href="/">
+        <span class="brand-mark">✳</span>
+        <span>amigo secreto</span>
+    </a>
+    <span class="top-note">feito para compartilhar momentos</span>
+</header>
+
+<main>
+    <section id="homeView" class="view">
+        <div class="hero">
+            <div class="eyebrow"><span></span> UMA TROCA, MUITAS MEMÓRIAS <span></span></div>
+            <h1>Todo presente<br>guarda uma <em>história.</em></h1>
+            <p class="hero-copy">Reúna pessoas especiais, prepare a surpresa<br class="desktop-only"> e deixe o destino escolher.</p>
+            <div class="hero-stamp">COM<br>CARINHO</div>
+            <div class="hero-line"></div>
+            <button class="primary-button" id="startButton">
+                Organizar um amigo secreto <span>↗</span>
+            </button>
+            <p class="small-note">simples, especial e cheio de expectativa.</p>
+        </div>
+
+        <div class="letter-preview">
+            <div class="letter-top">
+                <span>UMA PEQUENA CARTA</span>
+                <span> Nº 001</span>
+            </div>
+            <div class="letter-body">
+                <span class="letter-flower">✳</span>
+                <p class="handwritten">As melhores surpresas<br>começam com um segredo.</p>
+                <div class="letter-signature">com carinho,</div>
+            </div>
+            <div class="letter-bottom">
+                <span>ABRA. DESCUBRA. CELEBRE.</span>
+                <span>♥</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="createView" class="view hidden">
+        <button class="back-button" data-back>← Voltar</button>
+        <div class="section-heading">
+            <span class="eyebrow">PRIMEIRO, OS DETALHES</span>
+            <h2>Vamos preparar<br><em>essa surpresa.</em></h2>
+            <p>Conte um pouquinho sobre o encontro.</p>
+        </div>
+
+        <form id="groupForm" class="form-card">
+            <label>Nome do amigo secreto
+                <input name="nome" maxlength="100" placeholder="Ex.: Amigo secreto da turma" required>
+            </label>
+            <label>Nome de quem está organizando
+                <input name="nomeOrganizador" maxlength="100" placeholder="Seu nome" required>
+            </label>
+            <label>Data do encontro <span class="optional">opcional</span>
+                <input name="dataEvento" type="date">
+            </label>
+            <div class="form-row">
+                <label>Valor mínimo <span class="optional">opcional</span>
+                    <input name="valorMinimo" type="number" min="0" step="0.01" placeholder="R$ 0,00">
+                </label>
+                <label>Valor máximo <span class="optional">opcional</span>
+                    <input name="valorMaximo" type="number" min="0" step="0.01" placeholder="R$ 0,00">
+                </label>
+            </div>
+            <label>Uma observação <span class="optional">opcional</span>
+                <textarea name="descricao" maxlength="500" rows="3" placeholder="Algum detalhe importante..."></textarea>
+            </label>
+            <button class="primary-button full-button" type="submit">
+                Criar meu grupo <span>↗</span>
+            </button>
+        </form>
+    </section>
+
+    <section id="organizerView" class="view hidden">
+        <div class="dashboard-heading">
+            <span class="eyebrow">CADERNO DO ORGANIZADOR</span>
+            <h2 id="groupTitle">Nosso amigo secreto</h2>
+            <p id="groupDescription">Agora é hora de reunir todo mundo.</p>
+        </div>
+
+        <div class="token-warning" id="tokenWarning">
+            <span>✳</span>
+            <div>
+                <strong>Guarde seu acesso de organizador!</strong>
+                <p>Este acesso é privado. Não compartilhe com os participantes.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-heading">
+                <div>
+                    <span class="eyebrow">LISTA DE CONVIDADOS</span>
+                    <h3>Quem vai participar?</h3>
+                </div>
+                <span class="count" id="participantCount">0 pessoas</span>
+            </div>
+
+            <form id="participantForm" class="add-person-form">
+                <input name="nome" maxlength="100" placeholder="Nome do participante" required>
+                <button type="submit" aria-label="Adicionar participante">+</button>
+            </form>
+
+            <ul id="participantList" class="participant-list"></ul>
+
+            <div class="empty-state" id="emptyParticipants">
+                <span>✉</span>
+                <p>A lista ainda está vazia.<br>Adicione a primeira pessoa!</p>
+            </div>
+
+            <div class="draw-area">
+                <p id="drawHint">Adicione pelo menos duas pessoas para realizar o sorteio.</p>
+                <button id="drawButton" class="primary-button full-button" disabled>
+                    Realizar o sorteio <span>✳</span>
+                </button>
+            </div>
+        </div>
+        <button id="newGroupButton" class="text-button">Criar outro grupo</button>
+    </section>
+
+    <section id="resultView" class="view hidden">
+        <div class="result-heading">
+            <span class="eyebrow">UMA CARTA FOI ESCRITA PARA VOCÊ</span>
+            <h2>Seu segredo<br>está <em>aqui.</em></h2>
+            <p>Respire fundo. A surpresa está prestes a chegar.</p>
+        </div>
+
+        <button id="envelopeButton" class="envelope-scene" aria-label="Abrir seu envelope">
+            <div class="envelope">
+                <div class="envelope-back"></div>
+                <div class="letter">
+                    <span class="letter-small">COM CARINHO,</span>
+                    <span class="letter-name" id="drawnName">Seu amigo secreto</span>
+                    <span class="letter-heart">♥</span>
+                </div>
+                <div class="envelope-flap"></div>
+                <div class="envelope-front"></div>
+                <div class="wax-seal">A</div>
+            </div>
+            <span class="open-instruction" id="openInstruction">TOQUE PARA ABRIR</span>
+        </button>
+        <p class="result-group" id="resultGroup"></p>
+        <p class="result-footnote hidden" id="resultFootnote">Este segredo é só seu. Não conte a ninguém! ♥</p>
+    </section>
+
+    <div id="message" class="message hidden" role="status"></div>
+</main>
+
+<footer>
+    <span>AMIGO SECRETO</span>
+    <span>feito com carinho <b>♥</b></span>
+    <span>UMA SURPRESA ESPERA POR VOCÊ</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
